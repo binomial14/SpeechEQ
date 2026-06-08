@@ -24,6 +24,28 @@ SpeechEQ has two main components:
 
 ---
 
+## Using Claude Code
+
+A `skill.md` file is included at the repo root. It gives Claude deep context about the generation and evaluation pipelines so you can run and iterate on them through natural language.
+
+**Setup:** Install [Claude Code](https://claude.ai/code), then open this repo in your terminal and start a session:
+
+```bash
+claude
+```
+
+Claude will automatically pick up `skill.md` as project context. You can then ask it to run generation or evaluation directly, for example:
+
+```
+Generate 10 examples for the Empathy subscale using OpenAI TTS.
+Evaluate the dataset at ./hf_dataset with GPT-4o audio.
+Run a quick end-to-end test with 2 examples per subscale.
+```
+
+Claude handles the correct flags, paths, and command sequencing for you.
+
+---
+
 ## Installation
 
 ### Quick Setup
