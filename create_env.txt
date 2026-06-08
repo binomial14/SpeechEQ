@@ -1,0 +1,26 @@
+conda create -n speecheq python=3.12 -y
+conda activate speecheq
+
+pip install -U qwen-tts
+uv pip install vllm==0.14.0 --torch-backend=auto
+uv pip install vllm-omni
+
+pip install flash-attn --no-build-isolation
+
+# vllm-omni from repo
+git clone https://github.com/vllm-project/vllm-omni.git
+cd vllm-omni
+uv pip install -e .
+
+# sox
+sudo apt-get install -y sox
+
+# for jupyter notebook
+conda install -n base nb_conda_kernels
+conda install ipykernel
+
+# wandb
+pip install wandb
+
+# dataset
+pip install datasets

@@ -1,0 +1,224 @@
+# SpeechEQ Configuration
+
+# EQ-i 2.0 Scale Information
+# 5 main scales, each with 3 subscales = 15 total subscales
+eq_scales:
+  - name: "Self-Perception"
+    description: "Understanding and acceptance of one's emotions"
+    subscales:
+      - name: "Self-Regard"
+        description: "Respect for oneself and confidence in one's abilities"
+      - name: "Self-Actualization"
+        description: "Pursuit of meaningful goals and self-improvement"
+      - name: "Emotional Self-Awareness"
+        description: "Understanding one's own emotions and their impact"
+  
+  - name: "Self-Expression"
+    description: "Ability to express emotions constructively"
+    subscales:
+      - name: "Emotional Expression"
+        description: "Ability to express emotions appropriately"
+      - name: "Assertiveness"
+        description: "Ability to express thoughts and feelings confidently"
+      - name: "Independence"
+        description: "Self-reliance and freedom from emotional dependency"
+  
+  - name: "Interpersonal"
+    description: "Ability to develop and maintain relationships"
+    subscales:
+      - name: "Interpersonal Relationships"
+        description: "Ability to develop and maintain mutually satisfying relationships"
+      - name: "Empathy"
+        description: "Understanding and appreciating others' feelings"
+      - name: "Social Responsibility"
+        description: "Contributing to society and social groups"
+  
+  - name: "Decision Making"
+    description: "Using emotions to guide decision-making"
+    subscales:
+      - name: "Problem Solving"
+        description: "Ability to find solutions when emotions are involved"
+      - name: "Reality Testing"
+        description: "Ability to see things as they really are"
+      - name: "Impulse Control"
+        description: "Ability to resist or delay impulses"
+  
+  - name: "Stress Management"
+    description: "Ability to manage stress and adapt to change"
+    subscales:
+      - name: "Flexibility"
+        description: "Adaptability and ability to adjust to change"
+      - name: "Stress Tolerance"
+        description: "Ability to cope with stressful situations"
+      - name: "Optimism"
+        description: "Positive outlook and confidence in the future"
+
+# Data Generation Settings
+generation:
+  num_sentences: 6
+  num_speakers: 2
+  tone_variation_sentences: [4, 6]  # Sentences that need high/low tone options
+  scenario_types:
+    - "workplace"
+    - "personal_relationship"
+    - "conflict_resolution"
+    - "team_collaboration"
+    - "customer_service"
+
+# Model Configuration
+models:
+  llm:
+    default: "openai"
+    providers:
+      openai:
+        model: "gpt-4.1-mini"
+        temperature: 0.8
+        max_tokens: 1000
+      qwen:
+        model: "qwen-plus"
+        temperature: 0.7
+        max_tokens: 2000
+      anthropic:
+        model: "claude-3-opus-20240229"
+        temperature: 0.7
+        max_tokens: 2000
+      gemini:
+        model: "@YOUR_PORTKEY_VIRTUAL_KEY/gemini-2.5-pro"
+        temperature: 0.2
+        max_tokens: 1024
+  
+  tts:
+    default: "qwen3"
+    providers:
+      qwen3:
+        model: "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"  # Qwen3-TTS model name
+        device: "cuda"  # "cuda:0", "cuda", or "cpu"
+        dtype: "bfloat16"  # "bfloat16", "float16", or "float32"
+        attn_implementation: "flash_attention_2"  # "flash_attention_2" or "sdpa"
+      openai:
+        model: "gpt-4o-mini-tts"
+        voice: "alloy"
+      local:
+        model: "tts"
+  
+  audio_models:
+    default: null
+    providers:
+      qwen:
+        model_name: "Qwen/Qwen2.5-Omni-3B"
+        device: "cuda"
+        torch_dtype: "float16"
+      audioflamingo:
+        model_name: "audioflamingo"
+      llama:
+        model_name: "llama-2"
+        use_audio_features: true
+      gemini:
+        model: "@YOUR_PORTKEY_VIRTUAL_KEY/gemini-2.5-pro"
+        temperature: 0.2
+        max_tokens: 1024
+      mimo:
+        model_path: "XiaomiMiMo/MiMo-Audio-7B-Instruct"
+        tokenizer_path: "XiaomiMiMo/MiMo-Audio-Tokenizer"  # local dir or HF repo ID (auto-downloaded for --use-vllm)
+        device: "cuda"
+        thinking: false
+        sample_rate: 16000
+        silence_seconds: 0.3
+        max_new_tokens: 1024
+        temperature: 0.0
+        # vllm-omni offline backend (opt-in via --use-vllm). Uses in-process
+        # Omni.generate(); requires pip install -e from vllm-omni clone.
+        use_vllm: false
+        require_vllm: false
+        vllm_omni_repo_path: null        # optional path to vllm-omni clone (message_convert)
+        vllm_omni_deploy_config: null    # override deploy yaml (disables auto batching patch)
+        vllm_omni_max_num_seqs: 40        # Omni.generate chunk size + deploy max_num_seqs
+        vllm_omni_max_num_batched_tokens: 8192  # per-sequence token cap (Qwen/Kimi/FunAudio default)
+        vllm_omni_max_model_len: 8192
+        vllm_omni_init_timeout: 5000
+        vllm_omni_init_sleep_seconds: 20
+        vllm_omni_batch_timeout: 5
+        vllm_omni_shm_threshold_bytes: 65536
+      kimi:
+        model_path: "moonshotai/Kimi-Audio-7B-Instruct"
+        device: "cuda"
+        use_vllm: false
+        require_vllm: false
+        load_detokenizer: false
+        sample_rate: 16000
+        # Generation tuned for MCQ JSON: greedy + small max_new_tokens prevents
+        # the upstream `<|im_msg_end|>` repetition loop. Raise `max_new_tokens`
+        # only if you switch the prompt to chain-of-thought style outputs.
+        max_new_tokens: 512
+        temperature: 0.0
+        text_repetition_penalty: 1.1
+        text_top_k: 1
+        gpu_memory_utilization: 0.85
+        max_model_len: 8192
+        # Mainline vLLM's KimiAudioForConditionalGeneration currently rejects
+        # prompts with more than 1 audio ("At most 1 audio(s) may be provided in
+        # one prompt"). With kimi_vllm_max_audios_per_prompt=1 the vLLM .chat
+        # path concatenates all per-request audios into a single WAV (with
+        # `silence_seconds` between segments) and labels each segment in the
+        # textual prompt - same trick MiMo uses. Bump if vLLM lifts the cap.
+        kimi_vllm_max_audios_per_prompt: 1
+        silence_seconds: 0.3
+        # Batched vLLM generate pads concatenated waveforms to a shared hop-aligned
+        # length so KimiAudioMultiModalProcessor can stack whisper_input_features
+        # (see _pad_kimi_vllm_batch_audios in src/models/audio_models.py).
+      funaudio:
+        model_path: "FunAudioLLM/Fun-Audio-Chat-8B"
+        device: "cuda:0"
+        torch_dtype: "bfloat16"
+        sample_rate: 16000
+        max_new_tokens: 1024
+        # vLLM backend (opt-in via --use-vllm). Uses FunAudioChatForConditionalGeneration
+        # + batched FunAudioChatAudioEncoder (see vLLM funaudiochat docs); waveforms are
+        # hop-padded across the batch via _pad_funaudio_vllm_batch_audios. No Fun-Audio-Chat
+        # repo clone needed when vLLM init succeeds (inlined prompt constants). Falls back to
+        # AutoModelForSeq2SeqLM on older vLLM unless --require-vllm.
+        use_vllm: false
+        require_vllm: false
+        gpu_memory_utilization: 0.85
+        max_model_len: 8192
+        max_audio_per_prompt: 9
+        # Greedy by default to keep MCQ JSON outputs stable.
+        temperature: 0.0
+        top_p: 1.0
+        top_k: 1
+        repetition_penalty: 1.0
+        # vLLM-side audio placeholder; FunAudioChat's chat template renders the
+        # same string for upstream Fun-Audio-Chat, so this is a no-op for the
+        # default model. Override if a future template/checkpoint diverges.
+        vllm_placeholder: "<|audio_bos|><|AUDIO|><|audio_eos|>"
+
+# Evaluation Settings
+evaluation:
+  scenario_check:
+    enabled: true
+    criteria:
+      - "relevance_to_eq_scale"
+      - "realistic_scenario"
+      - "appropriate_context"
+  
+  conversation_check:
+    enabled: true
+    criteria:
+      - "natural_flow"
+      - "eq_scale_alignment"
+      - "appropriate_length"
+  
+  tone_check:
+    enabled: true
+    criteria:
+      - "clear_high_low_distinction"
+      - "emotional_appropriateness"
+      - "consistency_with_persona"
+  
+  audio_check:
+    enabled: true
+    criteria:
+      - "audio_quality"
+      - "clarity"
+      - "appropriate_duration"
+
